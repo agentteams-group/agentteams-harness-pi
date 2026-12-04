@@ -1,0 +1,14 @@
+{
+  "name": "agentteams-teamharness-pi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TeamHarness Pi adapter: Pi extension carrying the AgentTeams worker context, the TeamHarness stdio MCP server mount, and the v1 workspace write gate.",
+  "pi": {
+    "extensions": ["./extension.js"]
+  },
+  "files": [
+    "extension.js",
+    "README.md"
+  ]
+}
