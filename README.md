@@ -21,9 +21,12 @@ contract, §4 entrypoint, §6 extension mapping, §7 health, §8 baked-in manife
 > `tests/live-gate.sh`, design §9.1.3) exercises the **real** pi binary
 > against an in-process mock SSE gateway: RPC full-turn, session recovery,
 > and G4 half-line tolerance; it is not part of CI (no pi guarantee on the
-> host) and runs in-image or with `PI_SMOKE_PI_BIN` set. The remaining
-> in-container end-to-end path (real image + homeserver round-trip) is the
-> next runtime-line milestone.
+> host) and runs in-image (`make smoke-image`) or with `PI_SMOKE_PI_BIN` set.
+> The in-container end-to-end path is complete: the image boots as a
+> Controller-managed Worker (`runtime: pi`), reaches `runtime.ready` on a
+> real homeserver, and the controller-side package management surface
+> drives `GET/POST /v1/packages{,/{install,remove,update,enable,disable}}`
+> through the bridge.
 
 ## Repository layout
 
@@ -31,7 +34,7 @@ contract, §4 entrypoint, §6 extension mapping, §7 health, §8 baked-in manife
 |---|---|
 | `Dockerfile` | Build context assembly (mc/controller/public-cli stages) + Pi npm global install + adapter bake + entrypoint wiring (design §3) |
 | `versions.env` | Pins: `PI_VERSION`, `AT_REF` (AgentTeams core pin) |
-| `Makefile` | `test` / `build` / `push` / `smoke` targets; image name `agentteams-harness-pi` |
+| `Makefile` | `test` / `build` / `push` / `smoke` / `smoke-image` targets; image name `agentteams-harness-pi` |
 | `health_adapter.py` | Harness-owned model probe (design §7; no Agent turn/Task/tool/session) |
 | `pi-baked-in.json` | Baked-in manifest copied to `/opt/agentteams/pi-baked-in.json` (design §8) |
 | `harness-health` wrapper | — generated inside the Dockerfile (`RUN printf`), not a repo file |
