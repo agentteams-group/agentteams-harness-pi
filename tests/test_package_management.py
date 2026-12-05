@@ -222,7 +222,11 @@ class ManagementHttpTests(unittest.TestCase):
         os.environ["PI_CODING_AGENT_DIR"] = str(self.agent_dir)
         os.environ["TEAMHARNESS_WORKSPACE"] = str(self.workspace)
         os.environ.pop("TEAMHARNESS_RUNTIME_CONFIG", None)
-        os.environ.pop("PI_BAKED_IN_MANIFEST", None)
+        # Pin the baked-in manifest to a missing fixture path: the handler
+        # falls back to the image default (/opt/agentteams/pi-baked-in.json)
+        # when the variable is absent, which would make these HTTP fixtures
+        # depend on the image they run in.
+        os.environ["PI_BAKED_IN_MANIFEST"] = str(self.tmp / "no-baked-in.json")
 
     def tearDown(self) -> None:
         self.server.shutdown()
