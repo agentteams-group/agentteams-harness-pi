@@ -6,7 +6,10 @@ FROM ${HIGRESS_REGISTRY}/higress/mc:20260216 AS mc
 FROM ${AGENTTEAMS_CONTROLLER_IMAGE} AS controller
 
 # Build the public CLI from the same pinned Core as the protocol assets.
-FROM higress-registry.cn-hangzhou.cr.aliyuncs.com/higress/golang:1.26-alpine AS public-cli
+# Base = golang:1.26.11 (same as the sibling qwenpaw harness image): the Alpine
+# higress base still ships Go 1.26.10 with GOTOOLCHAIN=local, and the Core go.mod
+# requires >= 1.26.11 (GO-2026-6859 patch-release floor), so the build would fail.
+FROM golang:1.26.11 AS public-cli
 WORKDIR /build
 COPY --from=agentteams /agentteams-controller/ ./
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
