@@ -9,7 +9,7 @@ TEAMHARNESS_CONTEXT ?= $(AT_SOURCE):plugins/teamharness
 DOCKER_BUILD_ARGS ?=
 BUILD_ARGS = --build-context agentteams=$(AT_SOURCE) --build-context shared=$(SHARED_CONTEXT) --build-context teamharness=$(TEAMHARNESS_CONTEXT) --build-arg PI_VERSION=$(PI_VERSION) $(DOCKER_BUILD_ARGS)
 
-.PHONY: test build push smoke
+.PHONY: test build push smoke smoke-image
 
 test:
 	bash -n scripts/pi-worker-entrypoint.sh
@@ -27,7 +27,20 @@ push:
 # design §9.1.3 in-image smoke surface: real pi binary + in-process mock
 # gateway (RPC full-turn / session recovery / G4 half-line tolerance). The
 # health adapter four states already live in `test`. Requires a real pi
-# binary, so this is not part of CI; in-image /usr/local/bin/pi is
-# guaranteed, on a host set PI_SMOKE_PI_BIN.
+# binary: run `smoke-image` when the image is already built (CI and the
+# Core release publication do this), or `smoke` on a host that provides
+# PI_SMOKE_PI_BIN / a pi binary on PATH.
 smoke:
 	@bash tests/live-gate.sh
+
+# In-image twin of `smoke`: mounts the test + script surface into the built
+# image (whose /usr/local/bin/pi is guaranteed) and runs the same live gate
+# there. IMAGE/VERSION select the image; the repository root is mounted at
+# /repo so the entrypoint-adjacent relative paths resolve the same way they
+# do in the source tree.
+smoke-image:
+	docker run --rm --entrypoint bash \
+		-v "$(CURDIR)/tests:/repo/tests:ro" \
+		-v "$(CURDIR)/scripts:/repo/scripts:ro" \
+		-v "$(CURDIR)/plugins:/repo/plugins:ro" \
+		$(IMAGE):$(VERSION) -c 'cd /repo && bash tests/live-gate.sh'
