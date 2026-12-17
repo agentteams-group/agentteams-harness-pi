@@ -1,0 +1,11 @@
+{
+  "bakedAt": "image-build",
+  "agentDirTemplate": "/opt/agentteams/pi-template",
+  "packages": [
+    {
+      "name": "agentteams-teamharness-pi",
+      "location": "extensions/teamharness-pi",
+      "origin": "image-build"
+    }
+  ]
+}
